@@ -57,6 +57,8 @@ def main(argv: list[str] | None = None) -> int:
     result = build_tasks(catalog, load, config)
     lock = write_manifest(args.out, result, catalog, config)
     print(f"wrote {len(result.tasks)} tasks ({result.skipped_instances} instances skipped): {lock}")
+    for warning in result.warnings:
+        print(f"warning: {warning}", file=sys.stderr)
     return 0
 
 

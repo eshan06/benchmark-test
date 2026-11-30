@@ -29,7 +29,14 @@ BIG = BuildConfig(
     pre_margin_s=20,
     post_margin_s=20,
     pool_windows_per_instance=1,
-    splits=SplitConfig(dev_tasks=4, test_tasks=8, simulated_tasks=5, drawn_tasks=3),
+    splits=SplitConfig(
+        dev_tasks=4,
+        test_tasks=8,
+        simulated_tasks=5,
+        drawn_tasks=3,
+        min_dev_wells=2,
+        min_test_wells=4,
+    ),
 )
 
 
@@ -99,7 +106,7 @@ def _forbidden(catalog: Catalog) -> list[str]:
 def test_no_source_identity_or_timestamp_in_any_emitted_row(tmp_path: Path) -> None:
     catalog, load = fixture_catalog(tmp_path / "raw")
     result = build_tasks(catalog, load, SMALL)
-    assert {t.split for t in result.tasks} == {"dev", "test", "simulated", "drawn"}
+    assert {t.split for t in result.tasks} == {"dev", "test", "pool", "simulated", "drawn"}
     out = tmp_path / "out"
     write_manifest(out, result, catalog, SMALL)
     forbidden = _forbidden(catalog)
@@ -199,3 +206,24 @@ def test_check_command_verifies_the_lock(
     (out / TASKS_FILE).write_bytes(b"")
     assert main(["check", str(out)]) == 1
     assert "lock check failed" in capsys.readouterr().err
+
+
+def test_per_well_cap_and_report_hold_and_shortfall_warns() -> None:
+    catalog = many_wells_catalog()
+    result = build_tasks(catalog, synthetic_loader, BIG)
+    for split in ("dev", "test"):
+        counts: dict[str, int] = {}
+        for task in result.tasks:
+            if task.split == split:
+                well = catalog.get(result.sources[task.task_id]).well_id
+                assert well is not None
+                counts[well] = counts.get(well, 0) + 1
+        assert max(counts.values()) <= BIG.splits.max_tasks_per_well
+        assert result.report[split].wells == len(counts)
+    assert result.warnings == ()
+    short = dataclasses.replace(
+        BIG, splits=dataclasses.replace(BIG.splits, test_tasks=40, min_test_wells=40)
+    )
+    warned = build_tasks(catalog, synthetic_loader, short).warnings
+    assert any(w.startswith("test: built") for w in warned)
+    assert any(w.startswith("test: spans") for w in warned)

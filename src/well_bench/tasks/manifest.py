@@ -60,6 +60,8 @@ def write_manifest(
         "seed": config.seed,
         "id_namespace": config.id_namespace,
         "config": config.to_dict(),
+        "splits": {name: r.to_dict() for name, r in result.report.items()},
+        "warnings": list(result.warnings),
         "files": {
             name: {"sha256": _sha256(blob), "rows": blob.count(b"\n")}
             for name, blob in blobs.items()

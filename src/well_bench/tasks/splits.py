@@ -2,6 +2,8 @@
 
 Real instances are split by well, so no well contributes to two of dev, test and pool.
 Simulated and hand-drawn instances have no well and form their own tiers.
+Dev and test are sized in tasks with a per-well cap, so each spans many wells; wells are
+picked greedily for class coverage.
 Each split is an ordered candidate list; the builder walks it until it has enough tasks
 (some windows are unusable), so candidates are ordered round-robin by class to keep
 every class represented early.
@@ -11,13 +13,12 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
+from math import ceil
 
 import numpy as np
 
 from well_bench.data.catalog import Catalog, Instance, Tier
 from well_bench.tasks.ids import derive_seed
-
-CANDIDATE_SLACK = 2
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +29,16 @@ class SplitConfig:
     test_tasks: int = 35
     simulated_tasks: int = 35
     drawn_tasks: int = 10
+    max_tasks_per_well: int = 2
+    min_dev_wells: int = 8
+    min_test_wells: int = 18
+
+    def __post_init__(self) -> None:
+        if self.max_tasks_per_well < 1:
+            raise ValueError("max_tasks_per_well must be at least 1")
+
+    def wells_needed(self, tasks: int, minimum: int) -> int:
+        return max(minimum, ceil(tasks / self.max_tasks_per_well))
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,14 +75,15 @@ def round_robin_by_class(
     return tuple(ordered)
 
 
-def _pick_wells(wells: dict[str, list[Instance]], need: int, rng: np.random.Generator) -> list[str]:
-    """Greedily pick wells (most new classes first, seeded ties) until `need` instances."""
+def _pick_wells(
+    wells: dict[str, list[Instance]], count: int, rng: np.random.Generator
+) -> list[str]:
+    """Greedily pick `count` wells, most not-yet-covered classes first, seeded ties."""
     order = [sorted(wells)[int(n)] for n in rng.permutation(len(wells))]
     chosen: list[str] = []
     covered: set[int] = set()
-    count = 0
     remaining = list(order)
-    while remaining and count < need:
+    while remaining and len(chosen) < count:
         best = max(
             remaining,
             key=lambda w: (len({i.class_folder for i in wells[w]} - covered), -order.index(w)),
@@ -79,7 +91,6 @@ def _pick_wells(wells: dict[str, list[Instance]], need: int, rng: np.random.Gene
         remaining.remove(best)
         chosen.append(best)
         covered |= {i.class_folder for i in wells[best]}
-        count += len(wells[best])
     return chosen
 
 
@@ -90,9 +101,11 @@ def plan_splits(catalog: Catalog, seed: int, config: SplitConfig = SplitConfig()
         assert instance.well_id is not None
         wells[instance.well_id].append(instance)
 
-    dev_wells = _pick_wells(wells, config.dev_tasks * CANDIDATE_SLACK, _rng(seed, "dev"))
+    dev_count = config.wells_needed(config.dev_tasks, config.min_dev_wells)
+    test_count = config.wells_needed(config.test_tasks, config.min_test_wells)
+    dev_wells = _pick_wells(wells, dev_count, _rng(seed, "dev"))
     rest = {w: v for w, v in wells.items() if w not in dev_wells}
-    test_wells = _pick_wells(rest, config.test_tasks * CANDIDATE_SLACK, _rng(seed, "test"))
+    test_wells = _pick_wells(rest, test_count, _rng(seed, "test"))
     pool_wells = [w for w in rest if w not in test_wells]
 
     def gather(chosen: list[str]) -> list[Instance]:

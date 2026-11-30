@@ -19,7 +19,14 @@ SMALL = BuildConfig(
     pre_margin_s=20,
     post_margin_s=20,
     pool_windows_per_instance=1,
-    splits=SplitConfig(dev_tasks=1, test_tasks=1, simulated_tasks=1, drawn_tasks=1),
+    splits=SplitConfig(
+        dev_tasks=1,
+        test_tasks=1,
+        simulated_tasks=1,
+        drawn_tasks=1,
+        min_dev_wells=1,
+        min_test_wells=1,
+    ),
 )
 
 

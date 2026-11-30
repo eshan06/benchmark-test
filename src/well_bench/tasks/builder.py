@@ -56,11 +56,26 @@ class BuildConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class SplitReport:
+    """What a split actually got: task count against target, wells and event classes."""
+
+    target: int | None
+    tasks: int
+    wells: int
+    classes: tuple[int, ...]
+
+    def to_dict(self) -> dict[str, object]:
+        return asdict(self)
+
+
+@dataclass(frozen=True, slots=True)
 class BuildResult:
     tasks: tuple[TaskSpec, ...]
     keys: dict[str, AnswerKey]
     sources: dict[str, str]
     skipped_instances: int
+    report: dict[str, SplitReport] = field(default_factory=dict)
+    warnings: tuple[str, ...] = ()
 
 
 def build_tasks(
@@ -85,14 +100,21 @@ def build_tasks(
     tasks: list[TaskSpec] = []
     keys: dict[str, AnswerKey] = {}
     sources: dict[str, str] = {}
+    report: dict[str, SplitReport] = {}
+    warnings: list[str] = []
     skipped = 0
     for split, tier, candidates, target, per_instance in stages:
         if per_instance == 0:
             continue
+        capped = split in ("dev", "test")
+        per_well: dict[str, int] = {}
         made = 0
+        used: list[Instance] = []
         for instance in candidates:
             if target is not None and made >= target:
                 break
+            if capped and per_well.get(str(instance.well_id), 0) >= sc.max_tasks_per_well:
+                continue
             built = _windows_for(instance, split, tier, per_instance, load, config, rule)
             if not built:
                 skipped += 1
@@ -102,10 +124,21 @@ def build_tasks(
                 tasks.append(spec)
                 keys[spec.task_id] = key
                 sources[spec.task_id] = instance.catalog_id
+                per_well[str(instance.well_id)] = per_well.get(str(instance.well_id), 0) + 1
+                used.append(instance)
                 made += 1
+        wells = len({i.well_id for i in used if i.well_id is not None})
+        report[split] = SplitReport(
+            target, made, wells, tuple(sorted({i.class_folder for i in used}))
+        )
+        if target is not None and made < target:
+            warnings.append(f"{split}: built {made} of {target} target tasks")
+        minimum = {"dev": sc.min_dev_wells, "test": sc.min_test_wells}.get(split, 0)
+        if wells < minimum:
+            warnings.append(f"{split}: spans {wells} wells, below the minimum of {minimum}")
     order = {name: n for n, name in enumerate(SPLITS)}
     tasks.sort(key=lambda t: (order[t.split], t.task_id))
-    return BuildResult(tuple(tasks), keys, sources, skipped)
+    return BuildResult(tuple(tasks), keys, sources, skipped, report, tuple(warnings))
 
 
 def _windows_for(
@@ -168,5 +201,6 @@ __all__ = [
     "BuildResult",
     "CatalogTaskSource",
     "FrameLoader",
+    "SplitReport",
     "build_tasks",
 ]
