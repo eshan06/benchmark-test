@@ -3,6 +3,8 @@ name = "well-bench"
 version = "0.1.0"
 description = "An oil-well diagnosis benchmark and RL environment built on the public 3W dataset."
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 authors = [
     { name = "eshan06" }
 ]

@@ -37,4 +37,5 @@ See [NOTICE](NOTICE) for details.
 
 ## License
 
-The license for this project's own code is not yet chosen.
+This project's own code is licensed under the [Apache License 2.0](LICENSE).
+The 3W dataset is licensed separately, as described in the Attribution section.
