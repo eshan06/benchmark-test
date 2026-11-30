@@ -1,3 +1,40 @@
-# benchmark-test
+# well-bench
 
-An oil-well diagnosis benchmark built on Petrobras's public [3W dataset](https://github.com/petrobras/3W) (CC BY 4.0).
+An oil-well diagnosis benchmark and RL environment built on the public 3W dataset.
+Evaluation uses [Inspect AI](https://inspect.aisi.org.uk/) as the harness.
+
+## Development
+
+This project uses [uv](https://docs.astral.sh/uv/).
+
+```sh
+uv sync --locked
+uv run ruff check
+uv run ruff format --check
+uv run mypy
+uv run pytest
+```
+
+CI runs the same commands on every push to `main` and on every pull request.
+
+## Attribution
+
+This project builds on the public 3W dataset, published by Petróleo Brasileiro S.A. (Petrobras) at <https://github.com/petrobras/3W>.
+The dataset is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+We do not redistribute the dataset, and Petrobras does not endorse this project.
+
+If you use the dataset, please cite it as requested by its official repository (<https://github.com/petrobras/3W/blob/main/CITATION.md>).
+
+Dataset version 2.X.X:
+
+> Vaz Vargas, R.E., de Melo Junior, A.J., de Campos Lima, C.B. et al. 3W Dataset 2.0.0: a realistic and public dataset with rare undesirable real events in oil wells. Sci Data 13, 949. https://doi.org/10.1038/s41597-026-07225-z (2026).
+
+Dataset version 1.X.X:
+
+> Vaz Vargas, R. E., Munaro, C. J., Marques Ciarelli, P., Gonçalves Medeiros, A., Guberfain do Amaral, B., Centurion Barrionuevo, D., Dias de Araújo, J. C., Lins Ribeiro, J., & Pierezan Magalhães, L. A realistic and public dataset with rare undesirable real events in oil wells. Journal of Petroleum Science and Engineering, 181. https://doi.org/10.1016/j.petrol.2019.106223 (2019).
+
+See [NOTICE](NOTICE) for details.
+
+## License
+
+The license for this project's own code is not yet chosen.

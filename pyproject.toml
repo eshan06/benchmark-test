@@ -1,14 +1,42 @@
 [project]
 name = "well-bench"
 version = "0.1.0"
-description = "An oil-well diagnosis benchmark and RL environment built on Petrobras's public 3W dataset."
+description = "An oil-well diagnosis benchmark and RL environment built on the public 3W dataset."
 readme = "README.md"
 authors = [
     { name = "eshan06" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "inspect-ai==0.3.292",
+    "pandas==3.1.1",
+    "pyarrow==26.0.1",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pandas-stubs==3.1.0.261029",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
