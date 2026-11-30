@@ -20,6 +20,19 @@ To also check the real dataset, run `uv run pytest -m real_data`, which download
 `src/well_bench/data/catalog.json` pins every instance by commit SHA and sha256.
 Regenerate it with `uv run python -m well_bench.data.build_catalog` (downloads about 1.9 GB).
 
+## Building tasks
+
+```sh
+uv run python -m well_bench.tasks build --out tasks/ --seed 0
+uv run python -m well_bench.tasks check tasks/
+```
+
+`build` downloads the pinned instances it needs, then writes `tasks.jsonl`, `answer_keys.jsonl` and `tasks.lock.json`.
+The build is deterministic for a seed.
+Splits are grouped by well, so no well appears in two splits, and no emitted row contains a source path or well ID.
+It prints a warning for any split that comes out short of its target size or spans too few wells.
+`check` verifies a manifest directory against its lock.
+
 CI runs the same commands on every push to `main` and on every pull request.
 
 ## Attribution
