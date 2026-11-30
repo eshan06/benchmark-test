@@ -25,7 +25,6 @@ from well_bench.data.schema import (
 )
 
 NO_TRANSIENT_CLASSES = frozenset({3, 4})
-FIXTURE_REPO = "fixture/3W"
 FIXTURE_COMMIT = "0" * 40
 
 
@@ -124,4 +123,4 @@ def write_fixture_set(root: Path, seed: int = 0) -> Catalog:
                 sha256=sha256_file(path),
             )
         )
-    return Catalog(repo=FIXTURE_REPO, commit_sha=FIXTURE_COMMIT, instances=tuple(instances))
+    return Catalog(commit_sha=FIXTURE_COMMIT, instances=tuple(instances))

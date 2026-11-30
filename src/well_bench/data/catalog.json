@@ -1,4 +1,4 @@
-{"format": 1, "repo": "petrobras/3W", "commit_sha": "bfa7a6480c16fc14c81e64a5139080a1c6b80980", "instances": [
+{"format": 1, "commit_sha": "bfa7a6480c16fc14c81e64a5139080a1c6b80980", "instances": [
     {"catalog_id": "w33ef3006c21", "tier": "real", "class_folder": 0, "well_id": "WELL-00001", "raw_path": "dataset/0/WELL-00001_20170201010207.parquet", "size": 407562, "sha256": "1df6fd74bc3b943570a70ffa075f53ca5b50d606eadea600acca977fc633146e"},
     {"catalog_id": "we353bb36326", "tier": "real", "class_folder": 0, "well_id": "WELL-00001", "raw_path": "dataset/0/WELL-00001_20170201060114.parquet", "size": 412140, "sha256": "28a0e2b67505c5e38a4b0e9dd924e38d392fd1285fd286f5052d4c97812e55ab"},
     {"catalog_id": "w3167f8e6302", "tier": "real", "class_folder": 0, "well_id": "WELL-00001", "raw_path": "dataset/0/WELL-00001_20170201110124.parquet", "size": 386228, "sha256": "70b50b84cf35de2d1132e57c635c452dc8d3cc2dec42b1c839a62e6a6682647f"},

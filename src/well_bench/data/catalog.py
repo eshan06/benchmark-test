@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cache
 from importlib import resources
 from typing import Literal, cast
@@ -45,13 +45,13 @@ class Instance:
     sha256: str
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, eq=False)
 class Catalog:
     """All instances at one pinned 3W commit."""
 
-    repo: str
     commit_sha: str
     instances: tuple[Instance, ...]
+    _index: dict[str, Instance] | None = field(default=None, init=False, repr=False)
 
     def __len__(self) -> int:
         return len(self.instances)
@@ -69,12 +69,11 @@ class Catalog:
         return tuple(i for i in self.instances if i.tier == tier)
 
     def _by_id(self) -> dict[str, Instance]:
-        return _index(self)
-
-
-@cache
-def _index(catalog: Catalog) -> dict[str, Instance]:
-    return {i.catalog_id: i for i in catalog.instances}
+        index = self._index
+        if index is None:
+            index = {i.catalog_id: i for i in self.instances}
+            object.__setattr__(self, "_index", index)
+        return index
 
 
 def tier_of_filename(filename: str) -> Tier:
@@ -99,13 +98,13 @@ def parse_catalog(data: object) -> Catalog:
     root = cast("dict[str, object]", data)
     if root.get("format") != CATALOG_FORMAT:
         raise CatalogError(f"unsupported catalog format: {root.get('format')!r}")
-    repo, commit_sha, rows = root.get("repo"), root.get("commit_sha"), root.get("instances")
-    if not isinstance(repo, str) or not isinstance(commit_sha, str) or not isinstance(rows, list):
-        raise CatalogError("catalog needs string repo, string commit_sha and list instances")
+    commit_sha, rows = root.get("commit_sha"), root.get("instances")
+    if not isinstance(commit_sha, str) or not isinstance(rows, list):
+        raise CatalogError("catalog needs string commit_sha and list instances")
     instances = tuple(_parse_instance(row) for row in cast("list[object]", rows))
     if len({i.catalog_id for i in instances}) != len(instances):
         raise CatalogError("duplicate catalog ids")
-    return Catalog(repo=repo, commit_sha=commit_sha, instances=instances)
+    return Catalog(commit_sha=commit_sha, instances=instances)
 
 
 def _parse_instance(row: object) -> Instance:

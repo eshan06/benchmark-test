@@ -26,11 +26,10 @@ from well_bench.data.catalog import (
     tier_of_filename,
     well_id_of_filename,
 )
-from well_bench.data.download import RAW_URL, fetch_to, sha256_file
+from well_bench.data.download import DATASET_SOURCE_REPO, RAW_URL, fetch_to, sha256_file
 
-REPO = "petrobras/3W"
 DEFAULT_COMMIT = "bfa7a6480c16fc14c81e64a5139080a1c6b80980"
-TREE_URL = "https://api.github.com/repos/{repo}/git/trees/{sha}?recursive=1"
+TREE_URL = "https://api.github.com/repos/" + DATASET_SOURCE_REPO + "/git/trees/{sha}?recursive=1"
 DATASET_PREFIX = "dataset/"
 DEFAULT_OUT = Path(__file__).with_name("catalog.json")
 
@@ -40,9 +39,9 @@ def catalog_id_for(raw_path: str) -> str:
     return "w" + hashlib.sha256(f"well-bench:{raw_path}".encode()).hexdigest()[:11]
 
 
-def list_parquet_entries(repo: str, commit: str) -> list[dict[str, Any]]:
+def list_parquet_entries(commit: str) -> list[dict[str, Any]]:
     request = urllib.request.Request(
-        TREE_URL.format(repo=repo, sha=commit), headers={"User-Agent": "well-bench-catalog"}
+        TREE_URL.format(sha=commit), headers={"User-Agent": "well-bench-catalog"}
     )
     with urllib.request.urlopen(request, timeout=60) as response:
         tree = json.load(response)
@@ -58,10 +57,10 @@ def list_parquet_entries(repo: str, commit: str) -> list[dict[str, Any]]:
     return sorted(entries, key=lambda e: str(e["path"]))
 
 
-def hash_entry(repo: str, commit: str, entry: dict[str, Any], cache: Path | None) -> Instance:
+def hash_entry(commit: str, entry: dict[str, Any], cache: Path | None) -> Instance:
     raw_path = str(entry["path"])
     folder, filename = raw_path[len(DATASET_PREFIX) :].split("/")
-    url = RAW_URL.format(repo=repo, sha=commit, path=raw_path)
+    url = RAW_URL.format(sha=commit, path=raw_path)
     target = (cache / f"{catalog_id_for(raw_path)}.parquet") if cache else None
     if target is not None and target.is_file() and target.stat().st_size == entry["size"]:
         digest = sha256_file(target)
@@ -78,13 +77,13 @@ def hash_entry(repo: str, commit: str, entry: dict[str, Any], cache: Path | None
     )
 
 
-def build(repo: str, commit: str, workers: int, cache: Path | None) -> Catalog:
-    entries = list_parquet_entries(repo, commit)
+def build(commit: str, workers: int, cache: Path | None) -> Catalog:
+    entries = list_parquet_entries(commit)
     if cache:
         cache.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        instances = list(pool.map(lambda e: hash_entry(repo, commit, e, cache), entries))
-    return Catalog(repo=repo, commit_sha=commit, instances=tuple(instances))
+        instances = list(pool.map(lambda e: hash_entry(commit, e, cache), entries))
+    return Catalog(commit_sha=commit, instances=tuple(instances))
 
 
 def dumps(catalog: Catalog) -> str:
@@ -102,7 +101,6 @@ def dumps(catalog: Catalog) -> str:
     ]
     doc = {
         "format": CATALOG_FORMAT,
-        "repo": catalog.repo,
         "commit_sha": catalog.commit_sha,
         "instances": rows,
     }
@@ -114,13 +112,12 @@ def dumps(catalog: Catalog) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repo", default=REPO)
     parser.add_argument("--commit", default=DEFAULT_COMMIT)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--cache", type=Path, default=None, help="keep downloaded files here")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args(argv)
-    catalog = build(args.repo, args.commit, args.workers, args.cache)
+    catalog = build(args.commit, args.workers, args.cache)
     args.out.write_text(dumps(catalog), encoding="utf-8")
     print(f"wrote {len(catalog)} instances to {args.out}", file=sys.stderr)
     return 0

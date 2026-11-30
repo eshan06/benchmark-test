@@ -20,7 +20,9 @@ from pathlib import Path
 
 from well_bench.data.catalog import Catalog, Instance
 
-RAW_URL = "https://raw.githubusercontent.com/{repo}/{sha}/{path}"
+# The dataset's official source location; attribution lives in README and NOTICE.
+DATASET_SOURCE_REPO = "petrobras/3W"
+RAW_URL = "https://raw.githubusercontent.com/" + DATASET_SOURCE_REPO + "/{sha}/{path}"
 DEFAULT_RAW_DIR = Path("data/raw")
 _CHUNK = 1 << 20
 _RETRYABLE_HTTP = frozenset({408, 425, 429, 500, 502, 503, 504})
@@ -37,7 +39,7 @@ class DownloadError(RuntimeError):
 
 
 def raw_url(catalog: Catalog, instance: Instance) -> str:
-    return RAW_URL.format(repo=catalog.repo, sha=catalog.commit_sha, path=instance.raw_path)
+    return RAW_URL.format(sha=catalog.commit_sha, path=instance.raw_path)
 
 
 def local_path(instance: Instance, raw_dir: Path = DEFAULT_RAW_DIR) -> Path:

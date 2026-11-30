@@ -49,7 +49,9 @@ def test_unknown_id() -> None:
 
 def test_dumps_round_trips() -> None:
     catalog = load_catalog()
-    assert load_catalog_text(dumps(catalog)) == catalog
+    again = load_catalog_text(dumps(catalog))
+    assert again.commit_sha == catalog.commit_sha
+    assert again.instances == catalog.instances
 
 
 def test_filename_helpers() -> None:
@@ -72,7 +74,7 @@ def _doc() -> dict[str, Any]:
         "size": 5,
         "sha256": "b" * 64,
     }
-    return {"format": 1, "repo": "o/r", "commit_sha": "a" * 40, "instances": [row]}
+    return {"format": 1, "commit_sha": "a" * 40, "instances": [row]}
 
 
 def test_parse_rejects_malformed() -> None:

@@ -9,6 +9,7 @@ import pytest
 
 from well_bench.data.catalog import Catalog, Instance
 from well_bench.data.download import (
+    DATASET_SOURCE_REPO,
     DownloadError,
     HashMismatchError,
     ensure_instance,
@@ -23,7 +24,7 @@ DIGEST = hashlib.sha256(PAYLOAD).hexdigest()
 INSTANCE = Instance(
     "wtest0000001", "real", 1, "WELL-1", "dataset/1/WELL-1_x.parquet", len(PAYLOAD), DIGEST
 )
-CATALOG = Catalog("o/r", "a" * 40, (INSTANCE,))
+CATALOG = Catalog("a" * 40, (INSTANCE,))
 
 
 class FakeOpener:
@@ -53,7 +54,9 @@ def test_downloads_and_verifies(tmp_path: Path) -> None:
     path = ensure_instance(CATALOG, INSTANCE, tmp_path, opener=opener, sleep=no_sleep)
     assert path == local_path(INSTANCE, tmp_path)
     assert path.read_bytes() == PAYLOAD
-    assert opener.urls == [f"https://raw.githubusercontent.com/o/r/{'a' * 40}/{INSTANCE.raw_path}"]
+    assert opener.urls == [
+        f"https://raw.githubusercontent.com/{DATASET_SOURCE_REPO}/{'a' * 40}/{INSTANCE.raw_path}"
+    ]
     assert raw_url(CATALOG, INSTANCE) == opener.urls[0]
     assert list(tmp_path.glob("*.part*")) == []
 
