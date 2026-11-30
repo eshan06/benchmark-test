@@ -1,0 +1,20 @@
+# Secrets: model API keys live only in .env, which is never committed.
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+
+# Downloaded 3W data
+data/raw/
+
+# macOS
+.DS_Store
