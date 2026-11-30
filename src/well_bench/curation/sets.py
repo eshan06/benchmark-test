@@ -21,7 +21,7 @@ import pandas as pd
 from well_bench.curation import manifest as cm
 from well_bench.curation.baseline import detect_onset
 from well_bench.curation.measure import count_live
-from well_bench.curation.oracle import oracle_answer, provisional_pass
+from well_bench.curation.oracle import oracle_passes, task_set_grader
 from well_bench.curation.params import ONSET_TOLERANCE_S, v0_config
 from well_bench.data.catalog import Catalog, Instance
 from well_bench.grading.keys import WindowKeyRule
@@ -196,11 +196,12 @@ def _check_tasks(
     source = CatalogTaskSource(catalog, load, config.id_namespace)
     rule = WindowKeyRule(config.pre_margin_s, config.post_margin_s)
     wells = dev_wells(result, catalog)
+    grader = task_set_grader()
     errors: list[float] = []
     center_hits = oracle = 0
     for spec in result.tasks:
         key = result.keys[spec.task_id]
-        if not provisional_pass(oracle_answer(key), key):
+        if not oracle_passes(key, grader):
             raise ValidationError(f"oracle fails task {spec.task_id}")
         oracle += 1
         instance = catalog.get(result.sources[spec.task_id])
