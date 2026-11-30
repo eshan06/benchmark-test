@@ -126,9 +126,13 @@ def dumps(payload: Mapping[str, JsonValue]) -> str:
 def as_number(value: object, name: str) -> float:
     if isinstance(value, bool) or not isinstance(value, int | float):
         raise ToolError(f"{name} must be a finite number")
-    if not math.isfinite(value):
+    try:
+        number = float(value)
+    except OverflowError:
+        raise ToolError(f"{name} must be a finite number") from None
+    if not math.isfinite(number):
         raise ToolError(f"{name} must be a finite number")
-    return float(value)
+    return number
 
 
 def as_int(value: object, name: str) -> int:

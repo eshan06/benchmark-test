@@ -252,6 +252,18 @@ def test_time_range_is_clamped_to_the_window_and_empty_ranges_error(case: Case) 
         assert env.get_readings("P-TPT", start=bad).is_error
 
 
+def test_huge_integers_are_tool_errors_not_crashes(case: Case) -> None:
+    env = case.env()
+    huge = 10**400
+    for sign in (huge, -huge):
+        assert env.get_readings("P-TPT", start=sign).is_error
+        assert env.get_readings("P-TPT", end=sign).is_error
+        assert env.get_summary_stats("P-TPT", start=sign).is_error
+        assert env.submit(case.key.event_type, sign).is_error
+    assert not env.get_readings("P-TPT", max_points=huge).is_error
+    assert not env.done
+
+
 def test_summary_stats_are_descriptive_only(case: Case) -> None:
     env = case.env()
     raw = case.source.load(case.spec).sensors["P-TPT"].to_numpy()
