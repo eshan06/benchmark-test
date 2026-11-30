@@ -1,14 +1,19 @@
-"""The oracle answer and a provisional strict pass rule.
+"""The oracle answer and the task-set grader.
 
-The M3 grader has not landed yet, so the pass rule here is a stand-in with the same shape as
-the plan's headline pass: right event type and, for an event, an onset within the tolerance.
-Once M3 is merged, `provisional_pass` should be replaced by the grader's strict pass.
+The oracle submits each task's own key; validation checks it with the grader's real strict pass,
+configured with the task set's tolerance.
 """
 
 from __future__ import annotations
 
 from well_bench.curation.params import ONSET_TOLERANCE_S
+from well_bench.grading import GraderConfig, WellGrader
 from well_bench.tasks.models import Answer, AnswerKey
+
+
+def task_set_grader() -> WellGrader:
+    """The grader of task set v0: library defaults except the onset tolerance."""
+    return WellGrader(GraderConfig(onset_tolerance_s=ONSET_TOLERANCE_S))
 
 
 def oracle_answer(key: AnswerKey) -> Answer:
@@ -16,11 +21,6 @@ def oracle_answer(key: AnswerKey) -> Answer:
     return Answer(event_type=key.event_type, onset_s=key.onset_s)
 
 
-def provisional_pass(
-    answer: Answer, key: AnswerKey, tolerance_s: float = ONSET_TOLERANCE_S
-) -> bool:
-    if answer.event_type != key.event_type:
-        return False
-    if key.onset_s is None:
-        return answer.onset_s is None
-    return answer.onset_s is not None and abs(answer.onset_s - key.onset_s) <= tolerance_s
+def oracle_passes(key: AnswerKey, grader: WellGrader | None = None) -> bool:
+    """Whether the oracle answer for `key` earns the grader's strict pass."""
+    return (grader or task_set_grader()).evaluate(oracle_answer(key), key).strict_pass
