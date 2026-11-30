@@ -20,11 +20,12 @@ from well_bench.data.schema import (
     CLASS_COLUMN,
     INDEX_NAME,
     LABEL_COLUMNS,
+    NO_TRANSIENT_CLASSES,
     SENSOR_COLUMNS,
     STATE_COLUMN,
+    TRANSIENT_OFFSET,
 )
 
-NO_TRANSIENT_CLASSES = frozenset({3, 4})
 FIXTURE_COMMIT = "0" * 40
 
 
@@ -71,7 +72,7 @@ def generate_instance(spec: FixtureSpec = FixtureSpec()) -> pd.DataFrame:
     codes[: spec.unlabeled_head] = np.nan
     codes[spec.unlabeled_head : event_start] = 0
     if transient:
-        codes[event_start : event_start + transient] = 100 + spec.event_class
+        codes[event_start : event_start + transient] = TRANSIENT_OFFSET + spec.event_class
     states = np.zeros(spec.n_rows, dtype="float64")
     states[: spec.unlabeled_head] = np.nan
     frame[CLASS_COLUMN] = pd.array(codes, dtype="Int16")

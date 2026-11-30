@@ -1,0 +1,935 @@
+{
+ "config": {
+  "event_weight": 0.5,
+  "onset_decay_s": 120.0,
+  "onset_tolerance_s": 30.0
+ },
+ "format": 1,
+ "grade_cases": [
+  {
+   "expected": {
+    "event_type": 1.0,
+    "onset": 1.0,
+    "parsed": true,
+    "reward": 1.0,
+    "strict_pass": true
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "exact",
+   "submission": "{\"event_type\": 2, \"onset_s\": 600}"
+  },
+  {
+   "expected": {
+    "event_type": 1.0,
+    "onset": 1.0,
+    "parsed": true,
+    "reward": 1.0,
+    "strict_pass": true
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "edge plus 30",
+   "submission": "{\"event_type\": 2, \"onset_s\": 630}"
+  },
+  {
+   "expected": {
+    "event_type": 1.0,
+    "onset": 1.0,
+    "parsed": true,
+    "reward": 1.0,
+    "strict_pass": true
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "edge minus 30",
+   "submission": "{\"event_type\": 2, \"onset_s\": 570}"
+  },
+  {
+   "expected": {
+    "event_type": 1.0,
+    "onset": 0.0,
+    "parsed": true,
+    "reward": 0.9958333333333333,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "just outside 31",
+   "submission": "{\"event_type\": 2, \"onset_s\": 631}"
+  },
+  {
+   "expected": {
+    "event_type": 1.0,
+    "onset": 0.0,
+    "parsed": true,
+    "reward": 0.875,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "distance 60",
+   "submission": "{\"event_type\": 2, \"onset_s\": 660}"
+  },
+  {
+   "expected": {
+    "event_type": 1.0,
+    "onset": 0.0,
+    "parsed": true,
+    "reward": 0.75,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "distance 90",
+   "submission": "{\"event_type\": 2, \"onset_s\": 510}"
+  },
+  {
+   "expected": {
+    "event_type": 1.0,
+    "onset": 0.0,
+    "parsed": true,
+    "reward": 0.5,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "distance 150 is the last credit",
+   "submission": "{\"event_type\": 2, \"onset_s\": 750}"
+  },
+  {
+   "expected": {
+    "event_type": 1.0,
+    "onset": 0.0,
+    "parsed": true,
+    "reward": 0.5,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "distance 500",
+   "submission": "{\"event_type\": 2, \"onset_s\": 100}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 1.0,
+    "parsed": true,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "wrong event exact onset",
+   "submission": "{\"event_type\": 3, \"onset_s\": 600}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": true,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "wrong event wrong onset",
+   "submission": "{\"event_type\": 3, \"onset_s\": 100}"
+  },
+  {
+   "expected": {
+    "event_type": 1.0,
+    "onset": 0.0,
+    "parsed": true,
+    "reward": 0.5,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "right event null onset",
+   "submission": "{\"event_type\": 2, \"onset_s\": null}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": true,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "normal answer for an event",
+   "submission": "{\"event_type\": 0, \"onset_s\": null}"
+  },
+  {
+   "expected": {
+    "event_type": 1.0,
+    "onset": 1.0,
+    "parsed": true,
+    "reward": 1.0,
+    "strict_pass": true
+   },
+   "key": {
+    "event_type": 0,
+    "onset_s": null
+   },
+   "name": "normal exact",
+   "submission": "{\"event_type\": 0, \"onset_s\": null}"
+  },
+  {
+   "expected": {
+    "event_type": 1.0,
+    "onset": 0.0,
+    "parsed": true,
+    "reward": 0.5,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 0,
+    "onset_s": null
+   },
+   "name": "normal with onset",
+   "submission": "{\"event_type\": 0, \"onset_s\": 50}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 1.0,
+    "parsed": true,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 0,
+    "onset_s": null
+   },
+   "name": "event answer for normal, null onset",
+   "submission": "{\"event_type\": 4, \"onset_s\": null}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": true,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 0,
+    "onset_s": null
+   },
+   "name": "event answer for normal, with onset",
+   "submission": "{\"event_type\": 4, \"onset_s\": 100}"
+  },
+  {
+   "expected": {
+    "event_type": 1.0,
+    "onset": 1.0,
+    "parsed": true,
+    "reward": 1.0,
+    "strict_pass": true
+   },
+   "key": {
+    "event_type": 3,
+    "onset_s": 45.0
+   },
+   "name": "class 3 exact",
+   "submission": "{\"event_type\": 3, \"onset_s\": 45}"
+  },
+  {
+   "expected": {
+    "event_type": 1.0,
+    "onset": 0.0,
+    "parsed": true,
+    "reward": 0.9375,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 3,
+    "onset_s": 45.0
+   },
+   "name": "class 3 at zero",
+   "submission": "{\"event_type\": 3, \"onset_s\": 0}"
+  },
+  {
+   "expected": {
+    "event_type": 1.0,
+    "onset": 1.0,
+    "parsed": true,
+    "reward": 1.0,
+    "strict_pass": true
+   },
+   "key": {
+    "event_type": 9,
+    "onset_s": 1500.0
+   },
+   "name": "class 9 late",
+   "submission": "{\"event_type\": 9, \"onset_s\": 1530}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: prose",
+   "submission": "event_type: 2, onset_s: 600"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: float onset",
+   "submission": "{\"event_type\": 2, \"onset_s\": 600.0}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: fractional onset",
+   "submission": "{\"event_type\": 2, \"onset_s\": 600.5}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: event list",
+   "submission": "{\"event_type\": [2, 3], \"onset_s\": 600}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: onset range",
+   "submission": "{\"event_type\": 2, \"onset_s\": [590, 610]}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: string onset",
+   "submission": "{\"event_type\": 2, \"onset_s\": \"600\"}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: string event",
+   "submission": "{\"event_type\": \"2\", \"onset_s\": 600}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: boolean event",
+   "submission": "{\"event_type\": true, \"onset_s\": 600}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: list of answers",
+   "submission": "[{\"event_type\": 2, \"onset_s\": 600}]"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: two answers",
+   "submission": "{\"event_type\": 2, \"onset_s\": 600} {\"event_type\": 3, \"onset_s\": 100}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: hedge after answer",
+   "submission": "{\"event_type\": 2, \"onset_s\": 600} (I think)"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: code fence",
+   "submission": "```json\n{\"event_type\": 2, \"onset_s\": 600}\n```"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: extra key",
+   "submission": "{\"event_type\": 2, \"onset_s\": 600, \"confidence\": 0.9}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: missing onset",
+   "submission": "{\"event_type\": 2}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: duplicate key",
+   "submission": "{\"event_type\": 2, \"event_type\": 3, \"onset_s\": 600}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: event out of range",
+   "submission": "{\"event_type\": 10, \"onset_s\": 600}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: negative onset",
+   "submission": "{\"event_type\": 2, \"onset_s\": -5}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: nan onset",
+   "submission": "{\"event_type\": 2, \"onset_s\": NaN}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: infinite onset",
+   "submission": "{\"event_type\": 2, \"onset_s\": Infinity}"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: empty",
+   "submission": ""
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: bare null",
+   "submission": "null"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: bare number",
+   "submission": "2"
+  },
+  {
+   "expected": {
+    "event_type": 0.0,
+    "onset": 0.0,
+    "parsed": false,
+    "reward": 0.0,
+    "strict_pass": false
+   },
+   "key": {
+    "event_type": 2,
+    "onset_s": 600.0
+   },
+   "name": "malformed: hedged range text",
+   "submission": "between 590 and 610"
+  }
+ ],
+ "key_cases": [
+  {
+   "expected": {
+    "event_type": 2,
+    "onset_s": 230.0
+   },
+   "instance_class": 2,
+   "labels": [
+    [
+     null,
+     30
+    ],
+    [
+     0,
+     200
+    ],
+    [
+     102,
+     60
+    ],
+    [
+     2,
+     310
+    ]
+   ],
+   "name": "class 2 onset at first transient row",
+   "post_margin_s": 20,
+   "pre_margin_s": 20
+  },
+  {
+   "expected": {
+    "event_type": 3,
+    "onset_s": 230.0
+   },
+   "instance_class": 3,
+   "labels": [
+    [
+     null,
+     30
+    ],
+    [
+     0,
+     200
+    ],
+    [
+     3,
+     370
+    ]
+   ],
+   "name": "class 3 has no transient code",
+   "post_margin_s": 20,
+   "pre_margin_s": 20
+  },
+  {
+   "expected": {
+    "event_type": 4,
+    "onset_s": 230.0
+   },
+   "instance_class": 4,
+   "labels": [
+    [
+     null,
+     30
+    ],
+    [
+     0,
+     200
+    ],
+    [
+     4,
+     370
+    ]
+   ],
+   "name": "class 4 has no transient code",
+   "post_margin_s": 20,
+   "pre_margin_s": 20
+  },
+  {
+   "expected": {
+    "event_type": 0,
+    "onset_s": null
+   },
+   "instance_class": 0,
+   "labels": [
+    [
+     0,
+     600
+    ]
+   ],
+   "name": "class 0 fully labeled normal",
+   "post_margin_s": 20,
+   "pre_margin_s": 20
+  },
+  {
+   "expected": null,
+   "instance_class": 0,
+   "labels": [
+    [
+     0,
+     300
+    ],
+    [
+     null,
+     1
+    ],
+    [
+     0,
+     299
+    ]
+   ],
+   "name": "class 0 with an unlabeled row",
+   "post_margin_s": 20,
+   "pre_margin_s": 20
+  },
+  {
+   "expected": null,
+   "instance_class": 5,
+   "labels": [
+    [
+     0,
+     200
+    ],
+    [
+     null,
+     5
+    ],
+    [
+     105,
+     60
+    ],
+    [
+     5,
+     335
+    ]
+   ],
+   "name": "onset inside an unlabeled stretch",
+   "post_margin_s": 20,
+   "pre_margin_s": 20
+  },
+  {
+   "expected": null,
+   "instance_class": 5,
+   "labels": [
+    [
+     105,
+     60
+    ],
+    [
+     5,
+     540
+    ]
+   ],
+   "name": "window starts mid-transient",
+   "post_margin_s": 20,
+   "pre_margin_s": 20
+  },
+  {
+   "expected": null,
+   "instance_class": 5,
+   "labels": [
+    [
+     0,
+     200
+    ],
+    [
+     5,
+     10
+    ],
+    [
+     105,
+     50
+    ],
+    [
+     5,
+     340
+    ]
+   ],
+   "name": "steady code before its transient",
+   "post_margin_s": 20,
+   "pre_margin_s": 20
+  },
+  {
+   "expected": null,
+   "instance_class": 1,
+   "labels": [
+    [
+     0,
+     200
+    ],
+    [
+     101,
+     60
+    ],
+    [
+     2,
+     340
+    ]
+   ],
+   "name": "foreign event code",
+   "post_margin_s": 20,
+   "pre_margin_s": 20
+  },
+  {
+   "expected": null,
+   "instance_class": 1,
+   "labels": [
+    [
+     0,
+     10
+    ],
+    [
+     101,
+     60
+    ],
+    [
+     1,
+     530
+    ]
+   ],
+   "name": "onset closer to the start than the pre margin",
+   "post_margin_s": 20,
+   "pre_margin_s": 20
+  },
+  {
+   "expected": null,
+   "instance_class": 1,
+   "labels": [
+    [
+     0,
+     300
+    ],
+    [
+     101,
+     10
+    ]
+   ],
+   "name": "too few rows after the onset",
+   "post_margin_s": 20,
+   "pre_margin_s": 20
+  },
+  {
+   "expected": null,
+   "instance_class": 6,
+   "labels": [
+    [
+     0,
+     600
+    ]
+   ],
+   "name": "no onset code in the window",
+   "post_margin_s": 20,
+   "pre_margin_s": 20
+  },
+  {
+   "expected": {
+    "event_type": 7,
+    "onset_s": 20.0
+   },
+   "instance_class": 7,
+   "labels": [
+    [
+     0,
+     20
+    ],
+    [
+     107,
+     100
+    ]
+   ],
+   "name": "onset exactly at the pre margin",
+   "post_margin_s": 20,
+   "pre_margin_s": 20
+  },
+  {
+   "expected": {
+    "event_type": 8,
+    "onset_s": 100.0
+   },
+   "instance_class": 8,
+   "labels": [
+    [
+     0,
+     100
+    ],
+    [
+     108,
+     20
+    ]
+   ],
+   "name": "exactly the post margin after the onset",
+   "post_margin_s": 20,
+   "pre_margin_s": 20
+  }
+ ],
+ "note": "Hand-computed expectations; locked by a sha256 in tests/test_grading_golden.py."
+}

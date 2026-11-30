@@ -35,6 +35,21 @@ It prints a warning for any split that comes out short of its target size or spa
 
 CI runs the same commands on every push to `main` and on every pull request.
 
+## Grading
+
+Grading is deterministic: no model, judge or randomness is involved.
+A submission is exactly one JSON object, `{"event_type": 5, "onset_s": 742}` (integers only), or `{"event_type": 0, "onset_s": null}` for normal operation.
+Lists, ranges, several answers, hedged text and anything else that is not one clean answer score zero.
+The answer key comes from the window's label columns: the event type is the instance class, and the onset is the first transient row (or the first steady row for classes 3 and 4, which have no transient code).
+Normal windows have no onset, and windows whose onset sits next to an unlabeled stretch are dropped at build time.
+The rules are documented in `src/well_bench/grading/keys.py`.
+
+Each field is scored on its own: the event type must match exactly, and the onset must be within a tolerance in seconds (30 s by default, provisional until the task set milestone measures real onsets).
+The strict pass, which is the headline metric, needs both.
+The RL reward is gated partial credit: half for the event type, and the other half for the onset only when the event type is right, decaying linearly with distance beyond the tolerance.
+`tests/golden/grading_cases.json` holds hand-computed expectations and is locked by a hash in `tests/test_grading_golden.py`.
+`tests/test_grading_cheaters.py` pins what trivial strategies (always normal, majority class, random, midpoint onset, hedged answers) may score.
+
 ## Attribution
 
 This project builds on the public 3W dataset, published by Petróleo Brasileiro S.A. (Petrobras) at <https://github.com/petrobras/3W>.
