@@ -33,6 +33,19 @@ Splits are grouped by well, so no well appears in two splits, and no emitted row
 It prints a warning for any split that comes out short of its target size or spans too few wells.
 `check` verifies a manifest directory against its lock.
 
+## Task set v0
+
+```sh
+uv run python -m well_bench.curation validate      # rebuild dev from pinned data, check lock, oracle, baseline
+uv run python -m well_bench.curation build-heldout  # private held-out set into git-ignored heldout/
+uv run python -m well_bench.curation plots          # label plots per class into git-ignored plots/
+```
+
+The curated real-instance manifest is `curation/real_manifest.json` (with file hashes), and the dev set is `tasks/v0/dev`.
+`validate` downloads the dev instances, rebuilds the dev set byte for byte, and checks that every task passes the oracle and that a plain change-point baseline can be scored against it.
+The held-out set is built from a private seed, never committed, and a test fails if test keys appear in the repo.
+Measurements and the choice of window and onset tolerance are in `docs/data-note.md`, and the task wording is in `docs/task-wording.md`.
+
 CI runs the same commands on every push to `main` and on every pull request.
 
 ## Grading
@@ -44,7 +57,7 @@ The answer key comes from the window's label columns: the event type is the inst
 Normal windows have no onset, and windows whose onset sits next to an unlabeled stretch are dropped at build time.
 The rules are documented in `src/well_bench/grading/keys.py`.
 
-Each field is scored on its own: the event type must match exactly, and the onset must be within a tolerance in seconds (30 s by default, provisional until the task set milestone measures real onsets).
+Each field is scored on its own: the event type must match exactly, and the onset must be within a tolerance in seconds (30 s by default; task set v0 uses 120 s, see `docs/data-note.md`).
 The strict pass, which is the headline metric, needs both.
 The RL reward is gated partial credit: half for the event type, and the other half for the onset only when the event type is right, decaying linearly with distance beyond the tolerance.
 `tests/golden/grading_cases.json` holds hand-computed expectations and is locked by a hash in `tests/test_grading_golden.py`.

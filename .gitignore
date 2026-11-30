@@ -18,3 +18,7 @@ data/raw/
 
 # macOS
 .DS_Store
+
+# Task set v0 local outputs (never commit: plots, held-out keys)
+/plots/
+/heldout/
