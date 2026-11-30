@@ -41,3 +41,7 @@ INDEX_NAME = "timestamp"
 # Classes 3 and 4 have no transient code.
 STEADY_CODES: tuple[int, ...] = tuple(range(10))
 TRANSIENT_CODES: tuple[int, ...] = (101, 102, 105, 106, 107, 108, 109)
+
+# A transient code is 100 + the steady code; classes 3 and 4 have no transient code.
+TRANSIENT_OFFSET = 100
+NO_TRANSIENT_CLASSES: frozenset[int] = frozenset({3, 4})

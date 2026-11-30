@@ -1,4 +1,4 @@
-"""Window cropping, clock shift and the answer-key hook.
+"""Window cropping, clock shift and the key-rule hook (the rules live in `well_bench.grading`).
 
 A window is a fixed-length run of rows (the data is 1 Hz) cut at a seeded offset.
 The model-facing part keeps only sensors, with time replaced by seconds from window start.
@@ -20,9 +20,6 @@ from well_bench.tasks.ids import derive_seed
 from well_bench.tasks.models import AnswerKey
 
 TIME_INDEX_NAME = "t_s"
-# Steady codes 0-9; transient codes are 100 + steady code (classes 3 and 4 have none).
-TRANSIENT_OFFSET = 100
-NO_TRANSIENT_CLASSES = frozenset({3, 4})
 
 
 class WindowError(ValueError):
@@ -82,42 +79,6 @@ def crop_window(frame: pd.DataFrame, start_s: int, length_s: int) -> Window:
         state_codes=cut[STATE_COLUMN].to_numpy(dtype="float64", na_value=np.nan),
     )
     return Window(start_s, start_s + length_s, sensors, labels)
-
-
-@dataclass(frozen=True, slots=True)
-class DefaultKeyRule:
-    """PLACEHOLDER key rule: M3 owns the real per-class answer-key rules and replaces this.
-
-    Event type is the instance class.
-    A normal instance needs a fully labeled all-normal window and has no onset.
-    Otherwise the onset is the first transient code (`100 + class`), or for classes 3 and 4
-    (no transient code) the first steady event code.
-    A window is dropped (None) when the onset is missing, is not preceded by `pre_margin_s`
-    rows of labeled normal operation (so it never sits next to an unlabeled stretch), or
-    has fewer than `post_margin_s` rows after it.
-    """
-
-    pre_margin_s: int = 60
-    post_margin_s: int = 60
-
-    def __call__(self, labels: LabelSlice, instance_class: int) -> AnswerKey | None:
-        codes = labels.class_codes
-        if instance_class == 0:
-            return AnswerKey(0, None) if bool(np.all(codes == 0)) else None
-        onset_code = (
-            instance_class
-            if instance_class in NO_TRANSIENT_CLASSES
-            else TRANSIENT_OFFSET + instance_class
-        )
-        hits = np.flatnonzero(codes == onset_code)
-        if hits.size == 0:
-            return None
-        onset = int(hits[0])
-        if onset < self.pre_margin_s or len(codes) - onset < self.post_margin_s:
-            return None
-        if not bool(np.all(codes[onset - self.pre_margin_s : onset] == 0)):
-            return None
-        return AnswerKey(instance_class, float(onset))
 
 
 def find_window(

@@ -6,16 +6,16 @@ import pytest
 
 from well_bench.data.fixtures import FixtureSpec, generate_instance
 from well_bench.data.schema import SENSOR_COLUMNS
+from well_bench.grading.keys import WindowKeyRule
 from well_bench.tasks.models import AnswerKey
 from well_bench.tasks.windows import (
-    DefaultKeyRule,
     LabelSlice,
     WindowError,
     crop_window,
     find_window,
 )
 
-RULE = DefaultKeyRule(pre_margin_s=20, post_margin_s=20)
+RULE = WindowKeyRule(pre_margin_s=20, post_margin_s=20)
 
 
 def _find(frame: pd.DataFrame, cls: int, salt: str = "a", **kw: object) -> tuple[int, AnswerKey]:

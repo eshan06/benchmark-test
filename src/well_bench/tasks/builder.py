@@ -14,6 +14,7 @@ from dataclasses import asdict, dataclass, field
 import pandas as pd
 
 from well_bench.data.catalog import Catalog, Instance, Tier
+from well_bench.grading.keys import WindowKeyRule
 from well_bench.tasks import ids
 from well_bench.tasks.models import (
     SPLITS,
@@ -25,7 +26,6 @@ from well_bench.tasks.models import (
 )
 from well_bench.tasks.splits import SplitConfig, plan_splits
 from well_bench.tasks.windows import (
-    DefaultKeyRule,
     KeyRule,
     WindowError,
     crop_window,
@@ -85,8 +85,8 @@ def build_tasks(
     *,
     key_rule: KeyRule | None = None,
 ) -> BuildResult:
-    """Build all tasks for `config`; `key_rule` defaults to the M3 placeholder rule."""
-    rule = key_rule or DefaultKeyRule(config.pre_margin_s, config.post_margin_s)
+    """Build all tasks for `config`; `key_rule` defaults to `WindowKeyRule`."""
+    rule = key_rule or WindowKeyRule(config.pre_margin_s, config.post_margin_s)
     plan = plan_splits(catalog, config.seed, config.splits)
     sc = config.splits
     # (split, tier, candidates, task target, windows per instance)
