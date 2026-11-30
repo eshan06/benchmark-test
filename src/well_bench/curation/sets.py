@@ -36,7 +36,8 @@ from well_bench.tasks.manifest import (
 )
 from well_bench.tasks.models import Split
 from well_bench.tasks.splits import SplitConfig
-from well_bench.tasks.windows import DefaultKeyRule, WindowError, crop_window, find_window
+from well_bench.grading.keys import WindowKeyRule
+from well_bench.tasks.windows import WindowError, crop_window, find_window
 
 DEV_DIR = Path("tasks/v0/dev")
 HELDOUT_DIR = Path("heldout")
@@ -193,7 +194,7 @@ def _check_tasks(
 ) -> DevReport:
     floor = manifest.rules.min_live_sensors if min_live is None else min_live
     source = CatalogTaskSource(catalog, load, config.id_namespace)
-    rule = DefaultKeyRule(config.pre_margin_s, config.post_margin_s)
+    rule = WindowKeyRule(config.pre_margin_s, config.post_margin_s)
     wells = dev_wells(result, catalog)
     errors: list[float] = []
     center_hits = oracle = 0
@@ -255,7 +256,7 @@ def pool_baseline(
     `random_hits` is the expected number of hits of a uniformly random guess and
     `center_hits` those of always answering the window center.
     """
-    rule = DefaultKeyRule(config.pre_margin_s, config.post_margin_s)
+    rule = WindowKeyRule(config.pre_margin_s, config.post_margin_s)
     errors: list[float] = []
     centers: list[float] = []
     onsets: list[float] = []

@@ -13,8 +13,12 @@ from dataclasses import asdict, dataclass
 import numpy as np
 import pandas as pd
 
-from well_bench.data.schema import CLASS_COLUMN, SENSOR_COLUMNS
-from well_bench.tasks.windows import NO_TRANSIENT_CLASSES, TRANSIENT_OFFSET
+from well_bench.data.schema import (
+    CLASS_COLUMN,
+    NO_TRANSIENT_CLASSES,
+    SENSOR_COLUMNS,
+    TRANSIENT_OFFSET,
+)
 
 
 def count_live(sensors: pd.DataFrame) -> tuple[int, int, int]:
