@@ -1,0 +1,52 @@
+{
+  "catalog_commit_sha": "bfa7a6480c16fc14c81e64a5139080a1c6b80980",
+  "config": {
+    "pool_windows_per_instance": 0,
+    "post_margin_s": 90,
+    "pre_margin_s": 90,
+    "seed": 0,
+    "splits": {
+      "dev_tasks": 15,
+      "drawn_tasks": 10,
+      "max_tasks_per_well": 2,
+      "min_dev_wells": 9,
+      "min_test_wells": 18,
+      "simulated_tasks": 35,
+      "test_tasks": 35
+    },
+    "window_s": 900
+  },
+  "curation_manifest_sha256": "5ea0dbbb799d8d6418009eb2511342404a6e938014b8f6ff0001a22620068ae3",
+  "files": {
+    "answer_keys.jsonl": {
+      "rows": 15,
+      "sha256": "15cb9be510704f766d76254084f4cae6ddaa3ab5510fd6d99720621d4243fae1"
+    },
+    "tasks.jsonl": {
+      "rows": 15,
+      "sha256": "09be0d151b81c90e5f3fa2fe9bebbfe97f6a894797ceef816fc480a8a5e1ec8c"
+    }
+  },
+  "format": 1,
+  "id_namespace": "well-bench/ids/v1/0",
+  "onset_tolerance_s": 120.0,
+  "seed": 0,
+  "splits": {
+    "dev": {
+      "classes": [
+        0,
+        1,
+        2,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "target": 15,
+      "tasks": 15,
+      "wells": 9
+    }
+  },
+  "warnings": []
+}

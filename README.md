@@ -33,6 +33,19 @@ Splits are grouped by well, so no well appears in two splits, and no emitted row
 It prints a warning for any split that comes out short of its target size or spans too few wells.
 `check` verifies a manifest directory against its lock.
 
+## Task set v0
+
+```sh
+uv run python -m well_bench.curation validate      # rebuild dev from pinned data, check lock, oracle, baseline
+uv run python -m well_bench.curation build-heldout  # private held-out set into git-ignored heldout/
+uv run python -m well_bench.curation plots          # label plots per class into git-ignored plots/
+```
+
+The curated real-instance manifest is `curation/real_manifest.json` (with file hashes), and the dev set is `tasks/v0/dev`.
+`validate` downloads the dev instances, rebuilds the dev set byte for byte, and checks that every task passes the oracle and that a plain change-point baseline can be scored against it.
+The held-out set is built from a private seed, never committed, and a test fails if test keys appear in the repo.
+Measurements and the choice of window and onset tolerance are in `docs/data-note.md`, and the task wording is in `docs/task-wording.md`.
+
 CI runs the same commands on every push to `main` and on every pull request.
 
 ## Grading
