@@ -1,0 +1,20 @@
+well-bench
+
+This project builds on the public 3W dataset.
+
+Dataset: 3W Dataset
+Publisher: Petróleo Brasileiro S.A. (Petrobras)
+Source: https://github.com/petrobras/3W
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+License link: https://creativecommons.org/licenses/by/4.0/
+
+Credit is given to the dataset's publisher as required by CC BY 4.0.
+The dataset is not redistributed with this project, and the publisher does not
+endorse it. Any changes made to the data are made by this project.
+
+Requested citation (from https://github.com/petrobras/3W/blob/main/CITATION.md):
+
+  Vaz Vargas, R.E., de Melo Junior, A.J., de Campos Lima, C.B. et al.
+  3W Dataset 2.0.0: a realistic and public dataset with rare undesirable real
+  events in oil wells. Sci Data 13, 949.
+  https://doi.org/10.1038/s41597-026-07225-z (2026).
