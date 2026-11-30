@@ -26,12 +26,11 @@ Within the tolerance the credit is 1; beyond it, it decays linearly to 0 over
 A normal key's credit is 1 for a null onset and 0 otherwise, with no decay.
 A reward of 1 therefore needs exactly the strict pass.
 
-`DEFAULT_ONSET_TOLERANCE_S` is PROVISIONAL.
+`DEFAULT_ONSET_TOLERANCE_S` is only a library default.
 It is chosen so a uniform guess over a default 1800 s window rarely lands inside it
 (61 of 1800 whole-second guesses, under 4%).
-The task set milestone will measure real onsets (how sharp the labeled transition is, how
-far the sensors lag it) and set the final value; scores only depend on it through
-`GraderConfig`, so the change is one parameter.
+Task set v0 sets its own tolerance (`well_bench.curation.params.ONSET_TOLERANCE_S`, measured
+in `docs/data-note.md`); scores only depend on it through `GraderConfig`.
 """
 
 from __future__ import annotations
@@ -50,7 +49,7 @@ DEFAULT_EVENT_WEIGHT = 0.5
 
 @dataclass(frozen=True, slots=True)
 class GraderConfig:
-    """Grading parameters; the defaults are provisional until the task set milestone."""
+    """Grading parameters; the defaults are library defaults; task set v0 sets its own tolerance."""
 
     onset_tolerance_s: float = DEFAULT_ONSET_TOLERANCE_S
     onset_decay_s: float = DEFAULT_ONSET_DECAY_S

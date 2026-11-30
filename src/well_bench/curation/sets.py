@@ -24,6 +24,7 @@ from well_bench.curation.measure import count_live
 from well_bench.curation.oracle import oracle_answer, provisional_pass
 from well_bench.curation.params import ONSET_TOLERANCE_S, v0_config
 from well_bench.data.catalog import Catalog, Instance
+from well_bench.grading.keys import WindowKeyRule
 from well_bench.tasks.builder import BuildConfig, BuildResult, CatalogTaskSource, build_tasks
 from well_bench.tasks.manifest import (
     KEYS_FILE,
@@ -36,7 +37,6 @@ from well_bench.tasks.manifest import (
 )
 from well_bench.tasks.models import Split
 from well_bench.tasks.splits import SplitConfig
-from well_bench.grading.keys import WindowKeyRule
 from well_bench.tasks.windows import WindowError, crop_window, find_window
 
 DEV_DIR = Path("tasks/v0/dev")

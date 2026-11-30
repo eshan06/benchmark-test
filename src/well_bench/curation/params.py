@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from well_bench.tasks.builder import BuildConfig
 from well_bench.tasks.splits import SplitConfig
 
-# Onset tolerance (seconds) for the strict headline pass; provisional until the grader lands.
+# Onset tolerance (seconds) for the strict headline pass.
 ONSET_TOLERANCE_S = 120.0
 WINDOW_S = 900
 MARGIN_S = 90

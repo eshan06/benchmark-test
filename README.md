@@ -57,7 +57,7 @@ The answer key comes from the window's label columns: the event type is the inst
 Normal windows have no onset, and windows whose onset sits next to an unlabeled stretch are dropped at build time.
 The rules are documented in `src/well_bench/grading/keys.py`.
 
-Each field is scored on its own: the event type must match exactly, and the onset must be within a tolerance in seconds (30 s by default, provisional until the task set milestone measures real onsets).
+Each field is scored on its own: the event type must match exactly, and the onset must be within a tolerance in seconds (30 s by default; task set v0 uses 120 s, see `docs/data-note.md`).
 The strict pass, which is the headline metric, needs both.
 The RL reward is gated partial credit: half for the event type, and the other half for the onset only when the event type is right, decaying linearly with distance beyond the tolerance.
 `tests/golden/grading_cases.json` holds hand-computed expectations and is locked by a hash in `tests/test_grading_golden.py`.
