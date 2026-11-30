@@ -41,4 +41,7 @@ files = ["src", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+addopts = "-ra -m 'not real_data'"
+markers = [
+    "real_data: downloads real 3W files from GitHub (run with -m real_data)",
+]

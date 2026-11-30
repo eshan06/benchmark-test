@@ -15,6 +15,11 @@ uv run mypy
 uv run pytest
 ```
 
+Tests run offline (sockets are blocked) against synthetic fixtures.
+To also check the real dataset, run `uv run pytest -m real_data`, which downloads two small pinned files into `data/raw/`.
+`src/well_bench/data/catalog.json` pins every instance by commit SHA and sha256.
+Regenerate it with `uv run python -m well_bench.data.build_catalog` (downloads about 1.9 GB).
+
 CI runs the same commands on every push to `main` and on every pull request.
 
 ## Attribution
